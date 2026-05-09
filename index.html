@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIZX | VIP Code Generator (Admin Only)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0a0a, #1e1e1e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .gold-card {
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid #f5b042;
+            border-radius: 48px;
+            padding: 40px 32px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .shield {
+            background: #f5b04220;
+            width: 80px;
+            height: 80px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 1px solid #f5b042;
+        }
+        .shield i { font-size: 42px; color: #f5b042; }
+        h2 { color: #f5b042; font-weight: 800; margin-bottom: 8px; }
+        .sub { color: #aaa; margin-bottom: 32px; font-size: 14px; }
+        .code-box {
+            background: #111;
+            border-radius: 60px;
+            padding: 20px;
+            font-size: 32px;
+            letter-spacing: 6px;
+            font-weight: 800;
+            color: #f5b042;
+            border: 2px dashed #f5b042;
+            margin: 24px 0;
+            word-break: break-all;
+        }
+        .btn-gold {
+            background: linear-gradient(95deg, #f5b042, #d48d2b);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn-gold:hover { transform: scale(1.01); box-shadow: 0 6px 16px rgba(245,176,66,0.3);}
+        .login-area {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 20px 0;
+        }
+        input {
+            padding: 14px;
+            background: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 40px;
+            color: white;
+        }
+        .logout-area {
+            margin-top: 24px;
+        }
+        .note {
+            font-size: 12px;
+            color: #888;
+            margin-top: 20px;
+        }
+        .footer {
+            margin-top: 28px;
+            font-size: 11px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+<div class="gold-card" id="generatorApp"></div>
+
+<script>
+    // sederhana auth admin
+    function getAdminSession() { return localStorage.getItem('admin_auth'); }
+    function setAdminSession(val) { if(val) localStorage.setItem('admin_auth', val); else localStorage.removeItem('admin_auth');}
+    
+    function genNewCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+        let code = 'DIZX-';
+        for(let i=0;i<8;i++) code += chars[Math.floor(Math.random() * chars.length)];
+        localStorage.setItem('global_vip_code', code);
+        return code;
+    }
+    
+    function renderAdminApp() {
+        const isLogged = getAdminSession() === 'admin_ok';
+        const app = document.getElementById('generatorApp');
+        if(!isLogged) {
+            app.innerHTML = `
+                <div class="shield"><i class="fas fa-lock"></i></div>
+                <h2>Admin Gateway</h2>
+                <div class="sub">Akses generator kode VIP</div>
+                <div class="login-area">
+                    <input type="text" id="adminUser" placeholder="Username admin">
+                    <input type="password" id="adminPass" placeholder="Password">
+                    <button class="btn-gold" id="adminLoginBtn">MASUK</button>
+                </div>
+                <div id="msg" style="color:#f5b042; font-size:13px;"></div>
+                <div class="note">🔐 Default: admin / admin123</div>
+            `;
+            document.getElementById('adminLoginBtn')?.addEventListener('click', () => {
+                let u = document.getElementById('adminUser').value;
+                let p = document.getElementById('adminPass').value;
+                // check local users
+                let users = JSON.parse(localStorage.getItem('enhancer_users') || '{}');
+                if(users[u] && users[u].role === 'admin' && users[u].password === p) {
+                    setAdminSession('admin_ok');
+                    renderAdminApp();
+                } else {
+                    document.getElementById('msg').innerHTML = '❌ Kredensial salah';
+                }
+            });
+        } else {
+            let currentCode = localStorage.getItem('global_vip_code') || 'DIZXGOLD2025';
+            app.innerHTML = `
+                <div class="shield"><i class="fas fa-key"></i></div>
+                <h2>VIP Code Generator</h2>
+                <div class="sub">Kode akan berubah setiap generate</div>
+                <div class="code-box" id="vipCodeDisplay">${currentCode}</div>
+                <button class="btn-gold" id="generateNewBtn"><i class="fas fa-sync-alt"></i> GENERATE KODE BARU</button>
+                <div class="logout-area"><button id="logoutAdminBtn" style="background:none; border:1px solid #555; padding:10px; width:100%; border-radius:40px; color:#aaa; cursor:pointer;">Logout Admin</button></div>
+                <div class="note">✨ Kode dapat digunakan di Web Enhancer pada kolom "kode di sini"</div>
+                <div class="footer">© DIZX Security · auto refresh setiap generate</div>
+            `;
+            document.getElementById('generateNewBtn')?.addEventListener('click', () => {
+                let newCode = genNewCode();
+                document.getElementById('vipCodeDisplay').innerText = newCode;
+            });
+            document.getElementById('logoutAdminBtn')?.addEventListener('click', () => {
+                setAdminSession(null);
+                renderAdminApp();
+            });
+        }
+    }
+    renderAdminApp();
+</script>
+</body>
+</html>
